@@ -130,12 +130,8 @@ def transform_video(get_frame, t):
     return transform_image(image, i)
 
 def main():
-    print("main")
-    
     extra_display_folder = os.path.dirname(sys.argv[0])
     current_folder = os.path.dirname(sys.argv[0])
-
-    print("hi1")
 
     if len(sys.argv) > 1:
         config_filename = sys.argv[1]
@@ -163,8 +159,6 @@ def main():
         aligns_with_bg = ('bg' in filename) == bg
         if is_w_ow and (not 'part' in filename) or is_w_ow and aligns_with_bg or filename == 'background.png' or filename[:9] == 'dpad_fill':
             INPUT_DISPLAY_IMG[filename[:-4]] = Image.open(os.path.join(current_folder, 'Input_display', filename))
-
-    print("hi2")
 
     color_dict = {'color_shoulder_left': common.get_color(config['Input display'].get('color_shoulder_left')),
     'color_shoulder_right': common.get_color(config['Input display'].get('color_shoulder_right')),
@@ -208,8 +202,6 @@ def main():
 
     global raw_author_list, author_dict
     raw_author_list, author_dict = author_display_util.make_list_author(config['Author display'], extra_display_folder)
-
-    print("hi3")
 
     #Parse config to see all needed infodisplay layers
     global infodisplay_layers
@@ -257,9 +249,6 @@ def main():
         filepath = os.path.join(framedump_folder, filename)
         if not filepath in ignore_list:
             framedump_filenames.append(filepath)
-
-    
-    print("hi4")
       
     framedump_clip = [moviepy.VideoFileClip(filename) for filename in framedump_filenames]
     #Concatening directly the clip from framedump_clip to source was sometimes duplicating frames...
@@ -296,8 +285,6 @@ def main():
         volume = config['Audio options'].getfloat('audiodump_volume')
         audio_source[-1] = audio_source[-1].with_effects([moviepy.afx.MultiplyVolume(volume)])
     
-    print("hi5")
-    
     #Add bgm
     bgm_filename = config['Audio options'].get('bgm_filename')
     if os.path.isfile(os.path.join(extra_display_folder, bgm_filename)):
@@ -320,15 +307,12 @@ def main():
     fade_in = config['Encoding options'].getfloat('video_fade_in')
     fade_out = config['Encoding options'].getfloat('video_fade_out')
     
-    print("hi6")
-    
     #Encode
     t = time.time()
     encode_style = config['Encoding options'].get('encode_style')
     output_filename = os.path.join(extra_display_folder, config['Encoding options'].get('output_filename'))
     no_vid = False
     if encode_style in ['Normal', 'normal', 'NORMAL', 'n', 'N', 'norm',]:
-        print("normal")
         output_video = source.transform(transform_video, apply_to="mask").with_effects([moviepy.vfx.FadeOut(fade_out),
                                                                                         moviepy.vfx.FadeIn(fade_in)])
         output_video.write_videofile(output_filename,

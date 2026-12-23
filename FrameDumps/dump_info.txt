@@ -1,1 +1,4 @@
 D:/Videos/Frame Dumps/
+D:/Videos/Frame Dumps/Frames\RMCE01_2026-12-22_20-08-47_0.avi
+D:/Videos/Frame Dumps/Audio\RMCE01_2026-12-22_20-08-47_dspdump.wav
+D:/Videos/Frame Dumps/Audio\RMCE01_2026-12-22_20-08-47_dtkdump.wav

@@ -26,18 +26,18 @@ def create_config(filename):
     config.set('Encoding options', '#"youtube" is for directly uploading on YT. uses encode settings from https://gist.github.com/wuziq/b86f8551902fa1d477980a8125970877')
     '''
     config.set('Encoding options', '#You can also set an integer, to only render the .png of the corresponding frame (useful for trying different display options quickly)')
-    config.set('Encoding options', 'encode_style', 'discord')#
+    config.set('Encoding options', 'encode_style', 'normal')#
     config.set('Encoding options', '\n#Video output size in mb. only used with discord encoding style')
     config.set('Encoding options', 'output_file_size', '9.5')#in MB
     config.set('Encoding options', '\n#range from 0 to 51. Only used with normal encoding style')
-    config.set('Encoding options', 'crf_value', '0')#
+    config.set('Encoding options', 'crf_value', '18')#
     config.set('Encoding options', '\n#Choice "ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"')
     config.set('Encoding options', '#it affect the size of the output file, and the performances. it also affect quality when using discord encoding style')
     config.set('Encoding options', 'preset', 'slow')#
     config.set('Encoding options', '\n#Threads amount to use for ffmpeg')
-    config.set('Encoding options', 'threads', '4')#
+    config.set('Encoding options', 'threads', '8')#
     config.set('Encoding options', '\n#Height of the output video in pixel')
-    config.set('Encoding options', 'resize_resolution', '1080')#
+    config.set('Encoding options', 'resize_resolution', '1440')#
     config.set('Encoding options', '\n#Choice "stretch", "crop", "fill", "none"')
     config.set('Encoding options', 'resize_style', 'none') #stretch, crop, fill, none
     config.set('Encoding options', '\n#Choice "nearest", "box", "bilinear", "hamming", "bicubic", "lanczos"')
@@ -57,7 +57,7 @@ def create_config(filename):
 
     config.add_section('Audio options')
     config.set('Audio options', '\n#Choice "dsp", "dtk", "none"')
-    config.set('Audio options', 'audiodump_target', 'none') #dsp, dtk, none
+    config.set('Audio options', 'audiodump_target', 'dsp') #dsp, dtk, none
     config.set('Audio options', '\n#multiplicator on the in game volume')
     config.set('Audio options', 'audiodump_volume', '1.0')#
     config.set('Audio options', '\n#Must be a file in the same folder as this config file')
@@ -77,19 +77,19 @@ def create_config(filename):
     config.set('Infodisplay', '\n#draw the infodisplay')
     config.set('Infodisplay', 'show_infodisplay', 'True')#
     config.set('Infodisplay', '\n#Font filename. You must put the font in the Fonts folder.')
-    config.set('Infodisplay', 'font', 'MKW_Font')#
+    config.set('Infodisplay', 'font', 'Debug_Panel_Font')#
     config.set('Infodisplay', '\n#font size in pixel on the final output resolution for fonts other than the mkw font.')
     config.set('Infodisplay', 'font_size', '48')#
-    config.set('Infodisplay', '\n#Scaling factor for MKW Font if used')
-    config.set('Infodisplay', 'mkw_font_scaling', '3')#
+    config.set('Infodisplay', '\n#Scaling factor for MKW Font/Debug Panel Font if used')
+    config.set('Infodisplay', 'mkw_font_scaling', '1.25')#
     config.set('Infodisplay', '\n#vertical spacing in pixel between lines')
-    config.set('Infodisplay', 'spacing', '4')#
+    config.set('Infodisplay', 'spacing', '6')#
     config.set('Infodisplay', '\n#frame OF INPUT this section will appear on')
     config.set('Infodisplay', 'start_frame', '0')#
     config.set('Infodisplay', '\n#frame OF INPUT this section will disappear on. Leave empty for race end')
     config.set('Infodisplay', 'end_frame', '' )#
     config.set('Infodisplay', '\n#put a fade in and fade out animation to the infodisplay')
-    config.set('Infodisplay', 'fade_animation', 'True')#
+    config.set('Infodisplay', 'fade_animation', 'False')#
     config.set('Infodisplay', '\n#duration of the fade in animation in the infodisplay')
     config.set('Infodisplay', 'fade_in_duration', '20')#
     config.set('Infodisplay', '\n#duration of the fade out animation in the infodisplay')
@@ -99,105 +99,107 @@ def create_config(filename):
     config.set('Infodisplay', '\n#Choose to have the Info Display fly in from the top or bottom. (when fly_animation is enabled)')
     config.set('Infodisplay', 'fly_in_direction', 'bottom')#
     config.set('Infodisplay', '\n#Anchor for infodisplay text. 0,0 is top left, 1,1 is bottom right, 0.5,0.5 is middle of the screen')
-    config.set('Infodisplay', 'anchor', '0.2,0.1')#
+    config.set('Infodisplay', 'anchor', '0.06,0.27')#
     config.set('Infodisplay', '\n#Choice "left", "middle", "right"')
-    config.set('Infodisplay', 'anchor_style', 'middle')#
+    config.set('Infodisplay', 'anchor_style', 'left')#
     config.set('Infodisplay', '\n# True for having the value, then the text, False for having the text, then the value')
-    config.set('Infodisplay', 'invert_text', 'True')#
+    config.set('Infodisplay', 'invert_text', 'False')#
     config.set('Infodisplay', '\n#size of the outline of the font in pixel')
-    config.set('Infodisplay', 'outline_width', '3')#
+    config.set('Infodisplay', 'outline_width', '1')#
     config.set('Infodisplay', '\n#color of the outline of the font')
     config.set('Infodisplay', 'outline_color', '000000FF')#
 
+    # TODO pretty speedometer functionality removed booooooooooooo
+
     config.set('Infodisplay', '\n#parameters for the XYZ speed (delta position)')
-    config.set('Infodisplay', 'show_speed_xyz', 'True')
-    config.set('Infodisplay', 'text_speed_xyz', '. Speed')
-    config.set('Infodisplay', 'color_speed_xyz', 'FF0000FF')
+    config.set('Infodisplay', 'show_speed_xyz', 'False')
+    config.set('Infodisplay', 'text_speed_xyz', '. Speed XYZ')
+    config.set('Infodisplay', 'color_speed_xyz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the XZ speed (delta position)')   
     config.set('Infodisplay', 'show_speed_xz', 'False')
     config.set('Infodisplay', 'text_speed_xz', '. Speed XZ')
-    config.set('Infodisplay', 'color_speed_xz', 'FF0000FF')
+    config.set('Infodisplay', 'color_speed_xz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the Y speed (delta position)')
     config.set('Infodisplay', 'show_speed_y', 'False')
     config.set('Infodisplay', 'text_speed_y', '. Speed Y')
-    config.set('Infodisplay', 'color_speed_y', 'FF0000FF')
+    config.set('Infodisplay', 'color_speed_y', 'F2E622FF')
 
-    config.set('Infodisplay', '\n#parameters for the internal velocity')
-    config.set('Infodisplay', 'show_iv', 'True')
-    config.set('Infodisplay', 'text_iv', '. IV')
-    config.set('Infodisplay', 'color_iv', '00FF00FF')
+    config.set('Infodisplay', '\n#parameters for the engine speed (stored magnitude of IV)')
+    config.set('Infodisplay', 'show_engine_speed', 'True')
+    config.set('Infodisplay', 'text_engine_speed', '\" Engine Speed  \"')
+    config.set('Infodisplay', 'color_engine_speed', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the XYZ internal velocity')
     config.set('Infodisplay', 'show_iv_xyz', 'False')
-    config.set('Infodisplay', 'text_iv_xyz', '. IV')
-    config.set('Infodisplay', 'color_iv_xyz', '00FF00FF')
+    config.set('Infodisplay', 'text_iv_xyz', '. IV XYZ')
+    config.set('Infodisplay', 'color_iv_xyz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the XZ internal velocity')
     config.set('Infodisplay', 'show_iv_xz', 'False')
     config.set('Infodisplay', 'text_iv_xz', '. IV XZ')
-    config.set('Infodisplay', 'color_iv_xz', '00FF00FF')
+    config.set('Infodisplay', 'color_iv_xz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the Y internal velocity')
     config.set('Infodisplay', 'show_iv_y', 'False')
     config.set('Infodisplay', 'text_iv_y', '. IV Y')
-    config.set('Infodisplay', 'color_iv_y', '00FF00FF')
+    config.set('Infodisplay', 'color_iv_y', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the XYZ external velocity')
     config.set('Infodisplay', 'show_ev_xyz', 'True')
-    config.set('Infodisplay', 'text_ev_xyz', '. EV')
-    config.set('Infodisplay', 'color_ev_xyz', '0000FFFF')
+    config.set('Infodisplay', 'text_ev_xyz', '\" External Vel  \"')
+    config.set('Infodisplay', 'color_ev_xyz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the XZ external velocity')
     config.set('Infodisplay', 'show_ev_xz', 'False')
     config.set('Infodisplay', 'text_ev_xz', '. EV XZ ')
-    config.set('Infodisplay', 'color_ev_xz', '0000FFFF')
+    config.set('Infodisplay', 'color_ev_xz', 'F2E622FF')
 
     config.set('Infodisplay', '\n#parameters for the Y external velocity')
     config.set('Infodisplay', 'show_ev_y', 'False')
     config.set('Infodisplay', 'text_ev_y', '. EV Y')
-    config.set('Infodisplay', 'color_ev_y', '0000FFFF')
+    config.set('Infodisplay', 'color_ev_y', 'F2E622FF')
     
     config.set('Infodisplay', '\n#parameters for the horizontal wall glitch timer')
-    config.set('Infodisplay', 'show_hwg_timer', 'False')
-    config.set('Infodisplay', 'text_hwg_timer', '. HWG Timer')
-    config.set('Infodisplay', 'color_hwg_timer', '0000FFFF')
+    config.set('Infodisplay', 'show_hwg_timer', 'True')
+    config.set('Infodisplay', 'text_hwg_timer', '\" HWG Timer  \"')
+    config.set('Infodisplay', 'color_hwg_timer', 'F2E622FF')
     
     config.set('Infodisplay', '\n#parameters for the current checkpoint')
-    config.set('Infodisplay', 'show_cp', 'False')
-    config.set('Infodisplay', 'text_cp', '. CP')
-    config.set('Infodisplay', 'color_cp', '0000FFFF')
+    config.set('Infodisplay', 'show_cp', 'True')
+    config.set('Infodisplay', 'text_cp', '\" CP  \"')
+    config.set('Infodisplay', 'color_cp', 'F2E622FF')
     
     config.set('Infodisplay', '\n#parameters for the current key checkpoint')
-    config.set('Infodisplay', 'show_kcp', 'False')
-    config.set('Infodisplay', 'text_kcp', '. KCP')
-    config.set('Infodisplay', 'color_kcp', '0000FFFF')
+    config.set('Infodisplay', 'show_kcp', 'True')
+    config.set('Infodisplay', 'text_kcp', '\" KCP  \"')
+    config.set('Infodisplay', 'color_kcp', 'F2E622FF')
     
     config.set('Infodisplay', '\n#parameters for lap completion')
-    config.set('Infodisplay', 'show_lapcomp', 'False')
-    config.set('Infodisplay', 'text_lapcomp', '. LapComp')
-    config.set('Infodisplay', 'color_lapcomp', '0000FFFF')
+    config.set('Infodisplay', 'show_lapcomp', 'True')
+    config.set('Infodisplay', 'text_lapcomp', '\" Lap%%  \"')
+    config.set('Infodisplay', 'color_lapcomp', 'F2E622FF')
     
-    config.set('Infodisplay', '\n#parameters for the horizontal wall glitch timer')
+    config.set('Infodisplay', '\n#parameters for race completion')
     config.set('Infodisplay', 'show_racecomp', 'False')
-    config.set('Infodisplay', 'text_racecomp', '. RaceComp')
-    config.set('Infodisplay', 'color_racecomp', '0000FFFF')
+    config.set('Infodisplay', 'text_racecomp', '\" Race%%  \"')
+    config.set('Infodisplay', 'color_racecomp', 'F2E622FF')
 
     config.set('Infodisplay', '\n#display custom text using the mkw font. the anchors x axis will be the center of the text, the y axis will be the top')
-    config.set('Infodisplay', 'enable_custom_text', 'False')
+    config.set('Infodisplay', 'enable_custom_text', 'True')
 
     config.set('Infodisplay', '\n#to add multiple texts, copy these lines below and increment the number at the end of the parameters')
-    config.set('Infodisplay', 'custom_text_anchor_1', '0.2.01')
+    config.set('Infodisplay', 'custom_text_anchor_1', '0.88, 0.92')
     config.set('Infodisplay', 'custom_text_scaling_1', '2.5')
-    config.set('Infodisplay', 'custom_text_1', 'your text here')
+    config.set('Infodisplay', 'custom_text_1', 'KM/>>>H')
     config.set('Infodisplay', 'custom_text_color_1', 'F2E622FF')
     
     config.set('Infodisplay', '\n\n##############################################################################\n')
 
     config.add_section('Speed display')
     config.set('Speed display', '\n#draw the speed display')
-    config.set('Speed display', 'show_speed_display', 'True')
+    config.set('Speed display', 'show_speed_display', 'False')
     config.set('Speed display', '\n#frame OF INPUT this section will appear on')
     config.set('Speed display', 'start_frame', '0')#
     config.set('Speed display', '\n#frame OF INPUT this section will disappear on. Leave empty for race end')
@@ -256,7 +258,7 @@ def create_config(filename):
     
     config.add_section('Input display')
     config.set('Input display', '\n#draw the input display')
-    config.set('Input display', 'show_input_display', 'True')
+    config.set('Input display', 'show_input_display', 'False')
     config.set('Input display', '\n#frame OF INPUT this section will appear on')
     config.set('Input display', 'start_frame', '0')#
     config.set('Input display', '\n#frame OF INPUT this section will disappear on. Leave empty for race end')
