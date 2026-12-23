@@ -3,7 +3,7 @@ from Modules import mkw_utils as mkw_utils
 from Modules.agc_lib import AGCMetaData
 from Modules.framesequence import Frame
 from external import external_utils as ex
-from Modules.mkw_classes import RaceManager, RaceManagerPlayer, RaceState, KartObjectManager, VehiclePhysics, vec3
+from Modules.mkw_classes import KartState, RaceManager, RaceManagerPlayer, RaceState, KartObjectManager, KartObject, KartMove, VehiclePhysics, vec3
 
 from pathlib import Path
 import os
@@ -64,12 +64,15 @@ def scriptend(id_):
             ex.start_external_script(ex_script_path, False, False)
 
 def frame_text():
+    kart_object = KartObject()
+    kart_move = KartMove(addr=kart_object.kart_move())
     text = ''
     text += f'frame_of_input:{mkw_utils.frame_of_input()}\n'
     text += f'yaw:{mkw_utils.get_facing_angle(0).yaw}\n'
     text += f'spd_x:{mkw_utils.delta_position(0).x}\n'
     text += f'spd_y:{mkw_utils.delta_position(0).y}\n'
     text += f'spd_z:{mkw_utils.delta_position(0).z}\n'
+    text += f'eng_spd:{kart_move.speed()}\n'
     text += f'iv_x:{VehiclePhysics.internal_velocity(0).x}\n'
     text += f'iv_y:{VehiclePhysics.internal_velocity(0).y}\n'
     text += f'iv_z:{VehiclePhysics.internal_velocity(0).z}\n'
@@ -82,6 +85,7 @@ def frame_text():
     text += f'mvw_x:{VehiclePhysics.moving_water_velocity(0).x}\n'
     text += f'mvw_y:{VehiclePhysics.moving_water_velocity(0).y}\n'
     text += f'mvw_z:{VehiclePhysics.moving_water_velocity(0).z}\n'
+    text += f'hwg_timer:{KartState(0).hwg_timer()}\n'
     text += f'cp:{RaceManagerPlayer(0).checkpoint_id()}\n'
     text += f'kcp:{RaceManagerPlayer(0).max_kcp()}\n'
     text += f'rp:{RaceManagerPlayer(0).respawn()}\n'

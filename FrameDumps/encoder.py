@@ -12,7 +12,7 @@ import math
 
 from Extra import config_util
 from Extra import input_display_util
-from Extra import infodisplay_util_custom as infodisplay_util
+from Extra import infodisplay_util
 from Extra import speed_display_util
 from Extra import author_display_util
 from Extra import extradisplay_util
@@ -22,14 +22,6 @@ time.sleep(1) #waits a bit to make sure the framedump metadata is written
 
 current_folder = os.path.dirname(sys.argv[0])
 extra_display_folder = os.path.dirname(sys.argv[0])
-
-import sys, moviepy
-print("Executable:", sys.executable)
-print("MoviePy version:", moviepy.__version__)
-print("MoviePy path:", moviepy.__file__)
-print("Current Folder:", current_folder)
-input("Paused...")
-
 
 #Initializing MKW Font images
 mkw_font_folder = os.path.join(current_folder, 'Fonts', 'MKW_Font')

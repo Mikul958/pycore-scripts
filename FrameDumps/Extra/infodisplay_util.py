@@ -1,60 +1,75 @@
-import moviepy
-import numpy as np
+import json
+import os
+import sys
+
 from PIL import Image
 from PIL import ImageDraw
 from PIL import ImageFont
-import sys
-import os
-import time
-import subprocess
-import math
 
 from Extra import common
 
 #credit to https://github.com/nkfr26/mkwii-text-generator-tkinter
-width_offset_table = {"A" : -8, "B" :-16, "C" :-21, "D" :-16,
-                      "E" :-16, "F" :-21, "G" :-18, "H" :-16,
-                      "I" :-14, "J" :-16, "K" :-15, "L" :-14,
-                      "M" :-17, "N" :-16, "O" :-13, "P" :-15,
-                      "Q" :-12, "R" :-12, "S" :-16, "T" :-15,
-                      "U" :-16, "V" :-12, "W" :-22, "X" :-22,
-                      "Y" :-24, "Z" :-12, "+" :-32, "-" :-32,
-                      "/" :-28, ":" : -1, "." : -1, "0" : -1,
-                      "1" : -1, "2" : -1, "3" : -1, "4" : -1,
-                      "5" : -1, "6" : -1, "7" : -1, "8" : -1,
-                      "9" : -1, "&" :-32}
+mkw_width_offset_table = {"A" : -8, "B" :-16, "C" :-21, "D" :-16,
+                          "E" :-16, "F" :-21, "G" :-18, "H" :-16,
+                          "I" :-14, "J" :-16, "K" :-15, "L" :-14,
+                          "M" :-17, "N" :-16, "O" :-13, "P" :-15,
+                          "Q" :-12, "R" :-12, "S" :-16, "T" :-15,
+                          "U" :-16, "V" :-12, "W" :-22, "X" :-12,
+                          "Y" :-24, "Z" :-12, "+" :-32, "-" :-1,
+                          "/" :-28, ":" : -1, "." : -1, "0" : -1,
+                          "1" : -1, "2" : -1, "3" : -1, "4" : -1,
+                          "5" : -1, "6" : -1, "7" : -1, "8" : -1,
+                          "9" : -1, "&" :-32}
 
+# Added by mikul958
+DEBUG_FONT = {}
+UTF_START_OFFSET = 32
 
 def make_text_key(d, c, font, key):
     text_key = 'text'+key[4:]
 
     if key == 'show_speed_xyz':
-        val = (float(d['spd_x']) ** 2 + float(d['spd_y']) ** 2 + float(d['spd_z']) ** 2)**0.5
+        val = f'{(float(d['spd_x']) ** 2 + float(d['spd_y']) ** 2 + float(d['spd_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_speed_xz':
-        val = (float(d['spd_x']) ** 2 + float(d['spd_z']) ** 2)**0.5
+        val = f'{(float(d['spd_x']) ** 2 + float(d['spd_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_speed_y':
-        val = float(d['spd_y'])
+        val = f'{float(d['spd_y']) : .2f}'
+    elif key == "show_engine_speed":
+        val = f'{float(d["eng_spd"]) : .2f}'  # TODO change "iv" to "engine_speed" in dump files after testing
     elif key == 'show_iv_xyz':
-        val = (float(d['iv_x']) ** 2 + float(d['iv_y']) ** 2 + float(d['iv_z']) ** 2)**0.5
+        val = f'{(float(d['iv_x']) ** 2 + float(d['iv_y']) ** 2 + float(d['iv_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_iv_xz':
-        val = (float(d['iv_x']) ** 2 + float(d['iv_z']) ** 2)**0.5
+        val = f'{(float(d['iv_x']) ** 2 + float(d['iv_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_iv_y':
-        val = float(d['iv_y'])
+        val = f'{float(d['iv_y']) : .2f}'
     elif key == 'show_ev_xyz':
-        val = (float(d['ev_x']) ** 2 + float(d['ev_y']) ** 2 + float(d['ev_z']) ** 2)**0.5
+        val = f'{(float(d['ev_x']) ** 2 + float(d['ev_y']) ** 2 + float(d['ev_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_ev_xz':
-        val = (float(d['ev_x']) ** 2 + float(d['ev_z']) ** 2)**0.5
+        val = f'{(float(d['ev_x']) ** 2 + float(d['ev_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_ev_y':
-        val = float(d['ev_y'])
+        val = f'{float(d['ev_y']) : .2f}'
+    elif key == 'show_hwg_timer':
+        val = f'{int(d['hwg_timer'])}'
+    elif key == 'show_cp':
+        val = f'{int(d['cp'])}'
+    elif key == 'show_kcp':
+        val = f'{int(d['kcp'])}'
+    elif key == 'show_lapcomp':
+        val = f'{float(d['lapcomp']) : .5f}'
+    elif key == 'show_racecomp':
+        val = f'{float(d['racecomp']) : .5f}'
     elif key == 'show_frame_count':
-        val = float(d['frame_of_input'])
+        val = f'{int(d['frame_of_input'])}'
+    else:
+        val = "unknown key"  # debug, should not show up in normal usage
 
     prefix_text = c[text_key]
     if prefix_text[0] in ['.', '"']:
         prefix_text = prefix_text[1:]
     if prefix_text[-1] in ['.', '"']:
         prefix_text = prefix_text[:-1]
-    return f'{prefix_text}',f'{val:.2f}'
+        
+    return f'{prefix_text}', val
 
 
 def add_mkw_text(line_layer, x, text, mkw_font_dict, color, mkw_scaling):
@@ -66,7 +81,7 @@ def add_mkw_text(line_layer, x, text, mkw_font_dict, color, mkw_scaling):
                 channels[i] = channels[i].point(lambda x : round(x*color[i]/255))            
             cur_letter = Image.merge("RGBA", tuple(channels))
             line_layer.alpha_composite(cur_letter, (x,0))
-            x += cur_letter.size[0] + round(width_offset_table[letter]*4*mkw_scaling)
+            x += cur_letter.size[0] + round(mkw_width_offset_table[letter]*4*mkw_scaling)
         elif letter == '>' :
             x += round(10*mkw_scaling)
         elif letter == '<':
@@ -75,16 +90,12 @@ def add_mkw_text(line_layer, x, text, mkw_font_dict, color, mkw_scaling):
             x += round(268*mkw_scaling) + round(4*mkw_scaling*-1) #Make spaces the exact same width as numbers
     return x
 
-
 def add_mkw_font_line(id_layer, prefix, value, color, mkw_font_dict, anchor, mkw_scaling, anchor_style, invert_design):
     w,h = anchor
-    if value == None or prefix == None:
+    if value == None:
         custom_text_layer = Image.new('RGBA', (id_layer.size[0], round(mkw_scaling*336)+1), (0,0,0,0))
         x = add_mkw_text(custom_text_layer, 0, prefix or value, mkw_font_dict, color, mkw_scaling)
-        if anchor_style == 'right':
-            id_layer.alpha_composite(custom_text_layer, (w-x,h))  # for pretty speedometer
-        else:
-            id_layer.alpha_composite(custom_text_layer, (w-x//2,h)) # for custom text
+        id_layer.alpha_composite(custom_text_layer, (w-x//2,h)) # for custom text
         return None
     
     line_layer = Image.new('RGBA', (id_layer.size[0], round(mkw_scaling*336)+1), (0,0,0,0))
@@ -113,37 +124,103 @@ def add_mkw_font_line(id_layer, prefix, value, color, mkw_font_dict, anchor, mkw
     id_layer.alpha_composite(line_layer, (w,h))
 
 
+def add_debug_text(line_layer, x, text, color, scaling):
+    for i, letter in enumerate(text):
+        index = ord(letter) - UTF_START_OFFSET
+        if (index < 0 or index >= len(DEBUG_FONT['characters'])):
+            index = 0  # Not in charset, set back to space
+        current_char = DEBUG_FONT['characters'][index]
+        
+        current_image = current_char[0]
+        current_offset = current_char[1]
+        channels = list(current_image.split())
+        for i in range(4):
+            channels[i] = channels[i].point(lambda x : round(x * color[i]/255))
+        current_image = Image.merge("RGBA", tuple(channels))
+        
+        if i != 0:
+            x += round(current_offset * scaling)
+        line_layer.alpha_composite(current_image, (x,0))
+        x += round(current_image.size[0])
+    return x
+
+def add_debug_font_line(id_layer, prefix, value, color, anchor, scaling, anchor_style, invert_design):
+    width, height = anchor
+    line_layer = Image.new('RGBA', (id_layer.size[0], round(scaling * DEBUG_FONT['cell-height']) + 1), (0,0,0,0))
+    
+    if invert_design and not prefix == '<>':
+        text = value,prefix
+    else:
+        text = prefix,value
+    
+    left_x = 0
+    middle_x = add_debug_text(line_layer, left_x, text[0], color, scaling)
+    right_x = add_debug_text(line_layer, middle_x, text[1], color, scaling)
+    
+    if prefix == '<>':
+        id_layer.alpha_composite(line_layer, (width - (middle_x + right_x) // 2, height))
+        return None
+    
+    if anchor_style == 'left':
+        offset = left_x
+    elif anchor_style == 'middle':
+        offset = middle_x
+    else:
+        offset = right_x
+    width -= offset
+
+    id_layer.alpha_composite(line_layer, (round(width), round(height)))
+
+
+def load_debug_font(scaling):
+    debug_font_path = os.path.join(os.path.dirname(sys.argv[0]), "Fonts", "Debug_Panel_Font")
+    with open(os.path.join(debug_font_path, "Font_Info.json")) as file:
+        font_info = json.load(file)
+    font_sheet = Image.open(os.path.join(debug_font_path, font_info['sheet-name']))
+    
+    DEBUG_FONT['cell-width'] = font_info['cell-width']
+    DEBUG_FONT['cell-height'] = font_info['cell-height']
+    DEBUG_FONT['char-height'] = font_info['char-height']
+    DEBUG_FONT['characters'] = []
+    
+    debug_char_list = font_info['characters']
+    num_cols = font_sheet.size[0] // DEBUG_FONT['cell-width']
+    for i in range(95):
+        start_x = i % num_cols * DEBUG_FONT['cell-width']  # Letters are left-aligned in sheet, will always start at left of cell and apply offset after crop
+        start_y = i // num_cols * DEBUG_FONT['cell-height'] + (DEBUG_FONT['cell-height'] - DEBUG_FONT['char-height']) / 2
+        
+        char_width = debug_char_list[i]['width']
+        char_offset = debug_char_list[i]['offset']
+        
+        char_image = font_sheet.crop((start_x, start_y, start_x + char_width, start_y + DEBUG_FONT['char-height']))
+        if scaling != 1:
+            char_image = char_image.resize((round(char_image.size[0] * scaling), round(char_image.size[1] * scaling)), Image.LANCZOS)
+        DEBUG_FONT['characters'].append((char_image, char_offset))
+
+
 def add_infodisplay(image, id_dict, id_config, font_folder, mkw_font_dict):
     state, state_counter = int(id_dict['state']), int(id_dict['state_counter'])
     infodisplay_layer = Image.new('RGBA', image.size, (0,0,0,0))
     ID = ImageDraw.Draw(infodisplay_layer)
-    mkw_scaling = eval(id_config.get('mkw_font_scaling'))/12
+    scaling = eval(id_config.get('mkw_font_scaling'))
+    mkw_scaling = scaling / 12
     top_left_text = id_config.get('anchor').split(',')
     top_left = round(float(top_left_text[0])*image.width), round(float(top_left_text[1])*image.height)
     current_h = top_left[1]
     spacing = id_config.getint('spacing')
     font_size =  id_config.getint('font_size')
-    font_filename = os.path.join(font_folder, id_config.get('font'))
+    font_name = id_config.get('font')
+    font_filename = os.path.join(font_folder, font_name)
     if os.path.isfile(font_filename):        
         font = ImageFont.truetype(font_filename, font_size)
     else:
         font = None
+        if (font_name == "Debug_Panel_Font"):
+            load_debug_font(scaling)
     outline_width = id_config.getint('outline_width')
     outline_color = common.get_color(id_config.get('outline_color'))
     anchor_style = id_config.get('anchor_style')
     invert = id_config.getboolean('invert_text')
-
-
-    if id_config.get('pretty_speedometer_type') in ('xyz', 'xz', 'iv'):
-        custom_color = common.get_color(id_config.get('pretty_speedometer_color'))
-        if id_config.get('pretty_speedometer_type') == 'xyz':
-            val = (float(id_dict['spd_x']) ** 2 + float(id_dict['spd_y']) ** 2 + float(id_dict['spd_z']) ** 2)**0.5
-        elif id_config.get('pretty_speedometer_type') == 'xz': 
-            val = (float(id_dict['spd_x']) ** 2 + float(id_dict['spd_z']) ** 2)**0.5
-        else: 
-            val = (float(id_dict['iv_x']) ** 2 + float(id_dict['iv_y']) ** 2 + float(id_dict['iv_z']) ** 2)**0.5
-        value_text = f'{val:.2f}'
-        add_mkw_font_line(infodisplay_layer, None, value_text.upper(), custom_color, mkw_font_dict[0.2375], (round(0.932*image.width), round(0.862*image.height)), 0.2375, 'right', False)
 
 
     if id_config.getboolean('enable_custom_text'):
@@ -165,8 +242,14 @@ def add_infodisplay(image, id_dict, id_config, font_folder, mkw_font_dict):
             color = common.get_color(color_text)
 
             if font is None:                
-                add_mkw_font_line(infodisplay_layer, prefix_text.upper(), value_text.upper(), color, mkw_font_dict[mkw_scaling], (top_left[0], current_h), mkw_scaling, anchor_style, invert)
-                current_h += round(336*mkw_scaling) + spacing
+                if font_name == 'MKW_Font':
+                    add_mkw_font_line(infodisplay_layer, prefix_text.upper(), value_text.upper(), color, mkw_font_dict[mkw_scaling], (top_left[0], current_h), mkw_scaling, anchor_style, invert)
+                    current_h += round(336*mkw_scaling) + spacing
+                elif font_name == 'Debug_Panel_Font':
+                    add_debug_font_line(infodisplay_layer, prefix_text, value_text, color, (top_left[0], current_h), scaling, anchor_style, invert)
+                    current_h += DEBUG_FONT['char-height'] * scaling + spacing
+                else:
+                    return None
             else:
                 if invert:
                     text = value_text + prefix_text
