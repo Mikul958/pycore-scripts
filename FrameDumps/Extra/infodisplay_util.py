@@ -35,7 +35,7 @@ def make_text_key(d, c, font, key):
     elif key == 'show_speed_y':
         val = f'{float(d['spd_y']) : .2f}'
     elif key == "show_engine_speed":
-        val = f'{float(d["eng_spd"]) : .2f}'  # TODO change "iv" to "engine_speed" in dump files after testing
+        val = f'{float(d["eng_spd"]) : .2f}'
     elif key == 'show_iv_xyz':
         val = f'{(float(d['iv_x']) ** 2 + float(d['iv_y']) ** 2 + float(d['iv_z']) ** 2)**0.5 : .2f}'
     elif key == 'show_iv_xz':

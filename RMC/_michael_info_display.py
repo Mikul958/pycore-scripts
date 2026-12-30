@@ -84,10 +84,10 @@ def create_infodisplay(player_idx: int = 0):
 
 
     
-    Position
-    X: {round_str(pos.x)}
-    Y: {round_str(pos.y)}
-    Z: {round_str(pos.z)}
+    Position & Rotation
+    X: {round_str(pos.x)} | {round_str(facing_angle.pitch)}
+    Y: {round_str(pos.y)} | {round_str(facing_angle.yaw)}
+    Z: {round_str(pos.z)} | {round_str(facing_angle.roll)}
 
     Speed
     XYZ:       {round_str(v.length())}
